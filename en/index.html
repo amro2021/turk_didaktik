@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Amr Abdelbari">
+<meta name="theme-color" content="#0f4c75">
+<meta name="description" content="Turk Didaktik: 4,000 Turkish words with sound, notes and a suffix builder.">
+<title>Turk Didaktik · English</title>
+<link rel="icon" href="../assets/icon-32.png"><link rel="apple-touch-icon" href="../assets/icon-180.png"><link rel="manifest" href="../manifest.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+header{padding-top:52px!important}.nav{display:flex;gap:8px;position:absolute;top:12px;inset-inline-end:max(4vw,14px)}.nav a{color:#fff;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:6px 12px}
+/* VOICE: a calm study tool, quick to use one-handed on a phone
+   IDEA: an Iznik-tile flashcard box: each word is a card you open, hear and bend with suffixes
+   PICTURE: the open word card itself, with the suffix chips building the word live
+   COLOUR and TYPE: Iznik blue field, turquoise support, tile-red accent for suffixes; Rubik
+   LAYOUT: sticky search + filters, list of cards, full-screen card sheet on tap */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fa,#0c1620);--card:light-dark(#fff,#13212e);--ink:light-dark(#10202e,#e7eef4);
+--mut:light-dark(#5b6b78,#9db0bf);--line:light-dark(#dbe3ea,#22384a);--blue:#0f4c75;--tq:#1aa6a6;
+--red:#c8322b;--soft:light-dark(#e8f3f6,#16313f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+header{background:var(--blue);color:#fff;padding:14px max(4vw,14px) 12px;position:sticky;top:0;z-index:5;
+background-image:radial-gradient(circle at 12px 12px,rgba(255,255,255,.09) 3px,transparent 4px);background-size:24px 24px}
+h1{margin:0 0 8px;font-size:22px;line-height:1.1;font-weight:700}
+h1 small{font-weight:400;opacity:.8;font-size:14px;margin-left:6px}
+.search{display:flex;gap:8px}
+input,select{font:inherit;font-size:16px;border-radius:12px;border:0;padding:10px 12px;min-height:44px}
+input{flex:1;background:#fff;color:#10202e}
+select{background:rgba(255,255,255,.16);color:#fff}
+select option{color:#10202e}
+.filters{display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:99px;padding:8px 14px;min-height:40px;font-size:14px}
+.chip.on{background:#fff;color:var(--blue);font-weight:500}
+.daybar{display:flex;align-items:center;gap:8px;padding:10px max(4vw,14px);background:var(--card);border-bottom:1px solid var(--line)}
+.daybar b{flex:1;font-weight:500}
+.btn{border:0;border-radius:12px;min-height:44px;min-width:44px;padding:8px 14px;background:var(--soft);font-weight:500}
+.btn.pri{background:var(--tq);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+main{max-width:860px;margin:0 auto;padding:8px max(3vw,10px) 90px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;background:var(--card);
+border:1px solid var(--line);border-radius:14px;padding:6px 8px;margin:6px 0}
+.row .w{cursor:pointer;padding:4px 2px}
+.row .tr{font-weight:500;font-size:17px}
+.row .en{color:var(--mut);font-size:14px;line-height:1.3}
+.num{color:var(--mut);font-size:12px;text-align:center}
+.spk{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);display:grid;place-items:center}
+.spk svg{width:20px;height:20px;fill:var(--blue)}
+:root[data-theme=dark] .spk svg{fill:#7fd3e6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .spk svg{fill:#7fd3e6}}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.warn{background:#fff3d6;color:#5a4100;padding:10px 14px;font-size:14px;display:none}
+/* sheet */
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;display:none}
+.sheet.open{display:block}
+.top{background:var(--blue);color:#fff;padding:12px max(4vw,14px) 20px;position:relative;
+background-image:radial-gradient(circle at 12px 12px,rgba(255,255,255,.09) 3px,transparent 4px);background-size:24px 24px}
+.top .bar{display:flex;justify-content:space-between;gap:8px}
+.top .bar .btn{background:rgba(255,255,255,.15);color:#fff}
+.big{font-size:clamp(30px,8vw,44px);font-weight:700;line-height:1.1;margin:14px 0 4px;overflow-wrap:anywhere}
+.meta{opacity:.85;font-size:14px}
+.say{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.say .btn{background:#fff;color:var(--blue)}
+.sec{max-width:860px;margin:0 auto;padding:14px max(4vw,14px)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:500}
+.mean{font-size:19px;font-weight:500}
+.other{color:var(--red);margin-top:4px}
+.note{border-left:4px solid var(--tq);padding-left:10px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center}
+.ex .t{font-size:17px}.ex .e{color:var(--mut);font-style:italic;font-size:14px}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.rel button{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:8px 12px;min-height:40px;font-size:14px;text-align:left}
+.rel small{color:var(--mut)}
+/* builder */
+.out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding:12px;margin-bottom:10px}
+.out .f{font-size:clamp(22px,6vw,30px);font-weight:700;overflow-wrap:anywhere;line-height:1.2}
+.out .f i{font-style:normal;color:var(--red)}
+.out .g{grid-column:1/-1;color:var(--mut);font-size:14px}
+.grp{margin:10px 0 4px;font-size:13px;color:var(--mut)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:40px;font-size:14px}
+.opt.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt small{opacity:.75}
+.table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.table td{padding:6px 4px;border-top:1px solid var(--line)}
+.table td:first-child{color:var(--mut);width:28%}
+.table button{border:0;background:none;padding:4px 6px;color:var(--blue);font-size:15px;text-align:left}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:16px}
+@media(prefers-reduced-motion:no-preference){.sheet.open{animation:up .2s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.4}}}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="../assets/logo.svg" alt="" width="30" height="30" style="vertical-align:-7px;margin-inline-end:8px;border-radius:8px">Turk Didaktik <small id="count"></small><span class="nav"><a href="../">Home</a><a href="../ar/">العربية</a></span></h1>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search Turkish or English" autocomplete="off">
+    <select id="part" aria-label="Level"><option value="0">All</option><option value="1">A1–B1</option><option value="2">B2</option></select>
+  </div>
+  <div class="filters" id="types"></div>
+</header>
+<div class="warn" id="warn">No Turkish voice found on this device. On Android: Settings → System → Languages → Text-to-speech → Google → install <b>Turkish</b>, then reload. Open this page in Chrome for the best sound.</div>
+<div class="daybar" id="daybar">
+  <button class="btn" id="prev" aria-label="Previous day">‹</button>
+  <b id="daylab">Day 1</b>
+  <button class="btn pri" id="playday">▶ Listen</button>
+  <button class="btn" id="next" aria-label="Next day">›</button>
+</div>
+<main id="list"><div class="empty">Loading words…</div></main>
+<footer>Turk Didaktik · Made by <a href="https://amrabdelbari.github.io" style="color:inherit"><b>Amr Abdelbari</b></a> · Sound uses your phone's Turkish voice. Tap a word for meaning, notes, related words and the suffix builder.</footer>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="top">
+    <div class="bar"><button class="btn" id="close">← Back</button><button class="btn" id="fav">☆ Save</button></div>
+    <div class="big" id="sw"></div>
+    <div class="meta" id="smeta"></div>
+    <div class="say"><button class="btn" id="say1">🔊 Say</button><button class="btn" id="say2">🐢 Slowly</button></div>
+  </div>
+  <div class="sec" id="sbody"></div>
+</div>
+
+<script>
+{
+const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const POSN={v:'Verb',n:'Noun',a:'Adjective / adverb',s:'Small word / phrase'};
+let W=[],view=[],state={q:'',part:'0',type:'all',day:1},favs=new Set(),cur=null;
+try{favs=new Set(JSON.parse(localStorage.getItem('twl-fav')||'[]'));const s=JSON.parse(localStorage.getItem('twl-state')||'{}');Object.assign(state,s);}catch(e){}
+const save=()=>{try{localStorage.setItem('twl-fav',JSON.stringify([...favs]));localStorage.setItem('twl-state',JSON.stringify(state))}catch(e){}};
+
+/* ---------- speech ---------- */
+let trVoice=null,enVoice=null;
+const pickVoices=()=>{const vs=speechSynthesis.getVoices();trVoice=vs.find(v=>/^tr/i.test(v.lang))||null;enVoice=vs.find(v=>/^en/i.test(v.lang))||null;
+ $('warn').style.display=(vs.length&&!trVoice)?'block':'none'};
+if('speechSynthesis' in window){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}else{$('warn').style.display='block'}
+const utter=(t,lang,rate)=>{const u=new SpeechSynthesisUtterance(t);u.lang=lang;if(lang==='tr-TR'&&trVoice)u.voice=trVoice;if(lang!=='tr-TR'&&enVoice)u.voice=enVoice;u.rate=rate;return u};
+const say=(t,rate=0.85)=>{try{speechSynthesis.cancel();speechSynthesis.speak(utter(t,'tr-TR',rate))}catch(e){}};
+let playing=false;
+const playQueue=items=>{try{speechSynthesis.cancel();playing=true;$('playday').textContent='■ Stop';
+ items.forEach((it,i)=>{const u=utter(it[0],it[1],it[2]);if(i===items.length-1)u.onend=()=>{playing=false;$('playday').textContent='▶ Listen'};speechSynthesis.speak(u)})}catch(e){}};
+
+/* ---------- morphology ---------- */
+const VOW='aeıioöuü',BACK='aıou',HARD='fstkçşhp';
+const FRONTLOAN={saat:'e',kalp:'e',dikkat:'e',harf:'e',hal:'e',kabul:'ü',meşgul:'ü',rol:'ö',gol:'ö',alkol:'ö',kontrol:'ö',petrol:'ö',sembol:'ö',hayal:'e',ideal:'e',metal:'e',normal:'e',seyahat:'e',hakikat:'e',sual:'e',cemaat:'e',mahsul:'ü',vakt:'e',kalb:'e',harb:'e'}
+const FL=Object.keys(FRONTLOAN).sort((a,b)=>b.length-a.length);;
+const DROP={ağız:'ağz',burun:'burn',karın:'karn',isim:'ism',şehir:'şehr',akıl:'akl',fikir:'fikr',vakit:'vakt',oğul:'oğl',alın:'aln',gönül:'gönl',sabır:'sabr',beyin:'beyn',ömür:'ömr',resim:'resm',kısım:'kısm',boyun:'boyn',hak:'hakk',his:'hiss',sır:'sırr',hat:'hatt',zihin:'zihn',şekil:'şekl',nesil:'nesl',asıl:'asl',kayıp:'kayb',emir:'emr',fiil:'fiil'};
+const SOFTMONO={kalp:'kalb',renk:'reng',uç:'uc',dip:'dib',kap:'kab',çok:'çok'};
+const NOSOFT=new Set(['saat','hukuk','tank','top','ok','at','et','süt','ot','kek','şok','park','bank']);
+const VSOFT={et:'ed',git:'gid',tat:'tad',güt:'güd'};
+const AOR_I=new Set(['al','bil','bul','dur','gel','gör','kal','ol','öl','san','var','ver','vur']);
+const lastV=w=>{const k=w.split(' ').pop();for(const f of FL){if(k.startsWith(f)&&![...k.slice(f.length)].some(c=>VOW.includes(c)))return FRONTLOAN[f]}for(let i=w.length-1;i>=0;i--)if(VOW.includes(w[i]))return w[i];return 'e'};
+const h2=w=>BACK.includes(lastV(w))?'a':'e';
+const h4=w=>({a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'})[lastV(w)];
+const endsV=w=>VOW.includes(w.slice(-1));
+const hard=w=>HARD.includes(w.slice(-1));
+const sylls=w=>[...w].filter(c=>VOW.includes(c)).length;
+function soften(w,isVerbRoot){const parts=w.split(' '),k=parts.pop();let r=k;
+ if(isVerbRoot){r=VSOFT[k]||k}
+ else if(DROP[k])r=DROP[k];
+ else if(SOFTMONO[k])r=SOFTMONO[k];
+ else if(!NOSOFT.has(k)&&sylls(k)>1){const l=k.slice(-1);
+   if(l==='k')r=k.slice(-2,-1)==='n'?k.slice(0,-1)+'g':k.slice(0,-1)+'ğ';
+   else if(l==='p')r=k.slice(0,-1)+'b';else if(l==='ç')r=k.slice(0,-1)+'c';}
+ parts.push(r);return parts.join(' ')}
+/* add(word, template): A=a/e I=ı/i/u/ü D=d/t C=c/ç; (y)(n)(s) only after a vowel; [I] only after a consonant */
+function add(w,t,verbRoot){
+ let m=t.match(/^\((\w)\)/),buf='';if(m){if(endsV(w))buf=m[1];t=t.slice(3)}
+ if(t.startsWith('[I]')){t=t.slice(3);if(!endsV(w))t='I'+t}
+ if(buf==='y'){const k=w.split(' ').pop();if(k==='ye'||k==='de'){w=w.slice(0,-1)+'i'}}
+ if(buf==='y'&&w==='su')buf='y';
+ let firstV=!buf&&/^[AIaeıioöuü]/.test(t);
+ if(firstV&&!endsV(w))w=soften(w,verbRoot);
+ let out=w+buf;
+ for(const c of t){let x=c;
+  if(c==='A')x=h2(out);else if(c==='I')x=h4(out);else if(c==='D')x=hard(out)?'t':'d';else if(c==='C')x=hard(out)?'ç':'c';
+  out+=x}
+ return out}
+const P1=['m','n','','k','nIz','lAr'],P2=['(y)Im','sIn','','(y)Iz','sInIz','lAr'];
+const PERS=['ben','sen','o','biz','siz','onlar'];
+const addP=(w,p)=>p?add(w,p):w;
+function presStem(stem){const k=stem.split(' ').pop();
+ if(k==='ye'||k==='de')return stem.slice(0,-1)+'iyor';
+ if(endsV(stem)){const s=stem.slice(0,-1);return s+h4(s)+'yor'}
+ return add(stem,'Iyor',stem===curRoot)}
+let curRoot='';
+function aorPos(stem,ability){
+ if(ability)return stem+'ir';
+ if(endsV(stem))return stem+'r';
+ const k=stem.split(' ').pop();const v=VSOFT[k]?soften(stem,true):stem;
+ if(sylls(k)===1&&!AOR_I.has(k))return v+h2(k)+'r';
+ return v+h4(k)+'r'}
+function conj(root,o){
+ curRoot=root;let stem=root;
+ if(o.abil){stem=o.neg?add(add(root,'(y)A',true),'mA'):add(root,'(y)Abil',true)}
+ else if(o.neg)stem=add(root,'mA');
+ const p=PERS.indexOf(o.per),Q=o.q;let base,pers,set;
+ const mi=(w)=>'m'+h4(w);
+ switch(o.t){
+  case 'pres':base=presStem(stem);set=P2;break;
+  case 'past':base=add(stem,'DI',stem===root);set=P1;break;
+  case 'fut':base=add(stem,'(y)AcAk',stem===root);set=P2;break;
+  case 'mis':base=add(stem,'mIş');set=P2;break;
+  case 'must':base=add(stem,'mAlI');set=P2;break;
+  case 'cond':base=add(stem,'sA');set=P1;break;
+  case 'pc':base=add(presStem(stem),'DI');set=P1;break;
+  case 'pp':base=add(add(stem,'mIş'),'DI');set=P1;break;
+  case 'fp':base=add(add(stem,'(y)AcAk',stem===root),'DI');set=P1;break;
+  case 'used':{const negA=(o.neg&&!o.abil)||(o.neg&&o.abil);base=add(negA?stem+'z':aorPos(stem,o.abil),'DI');set=P1;break}
+  case 'aor':{
+   if(o.neg){ // stem ends in mA / AmA
+    if(Q){const b=stem+'z';return b+(p===5?'l'+h2(b)+'r':'')+' '+addP(mi(b),p===5?'':P2[p])+'?'}
+    const f=[stem+'m',stem+'zs'+h4(stem+'z')+'n',stem+'z',stem+'yiz'.replace('i',h4(stem)),add(stem+'z','sInIz'),add(stem+'z','lAr')];return f[p]}
+   base=aorPos(stem,o.abil);set=P2;break}
+  case 'imp':{const vr=stem===root;const f=[add(stem,'(y)AyIm',vr),stem,add(stem,'sIn'),add(stem,'(y)AlIm',vr),add(stem,'(y)In',vr),add(stem,'sInlAr')];
+   if(Q&&p===0)return f[0]+' mı?';return f[p]+(p===3?' (let’s)':'')}
+ }
+ if(!Q)return addP(base,set[p]);
+ if(set===P1)return addP(base,set[p])+' '+mi(addP(base,set[p]))+'?';
+ if(p===5){const b=add(base,'lAr');return b+' '+mi(b)+'?'}
+ return base+' '+addP(mi(base),set[p])+'?'}
+function noun(w,o){let x=w,third=false;
+ const isSu=w==='su';
+ const comp=w.includes(' ')&&/[ıiuü]$/.test(w)&&!o.pl;
+ if(comp){third=true;if(o.poss!==''){x=w.replace(/s?[ıiuü]$/,'');third=false}}
+ if(o.pl)x=add(x,'lAr');
+ if(o.poss!==''){const i=+o.poss;if(comp&&x===w)x=w;
+  if(isSu&&!o.pl){x=['suyum','suyun','suyu','suyumuz','suyunuz','suları'][i]}
+  else{const T=['[I]m','[I]n',endsV(x)?'sI':'I','[I]mIz','[I]nIz',o.pl?'I':'lArI'];x=add(x,T[i])}
+  third=i===2||i===5}
+ if(o.cas){const T=third?{acc:'nI',dat:'nA',loc:'nDA',abl:'nDAn',gen:'nIn',ins:'(y)lA'}:{acc:'(y)I',dat:'(y)A',loc:'DA',abl:'DAn',gen:'(n)In',ins:'(y)lA'};
+  if(isSu&&o.poss===''&&!o.pl&&(o.cas==='acc'||o.cas==='gen'))x=o.cas==='acc'?'suyu':'suyun';else x=add(x,T[o.cas])}
+ if(o.ki&&(o.cas==='loc'||o.cas==='gen'))x+='ki';
+ if(o.cop!==''){const i=+o.cop;if(o.cneg){x=x+' değil'+['im','sin','','iz','siniz','ler'][i].replace(/^$/,'')}
+  else x=addP(x,P2[i])}
+ if(o.q){if(o.cop!==''&&!o.cneg){/* move person onto mi */const i=+o.cop;let b=x;return null}
+  x=x+' '+'m'+h4(x)+'?'}
+ return x}
+/* question for nouns with copula handled here */
+function nounQ(w,o){const o2=Object.assign({},o,{cop:'',q:false});const b=noun(w,o2);
+ if(o.cop==='')return b+' m'+h4(b)+'?';
+ const i=+o.cop;if(o.cneg&&i===5)return b+' değiller mi?';if(o.cneg)return b+' değil m'+'i'+addP('',['yim','sin','','yiz','siniz',''][i]).replace(/^$/,'')+(i===5?'?':'?');
+ if(i===5){const x=add(b,'lAr');return x+' m'+h4(x)+'?'}
+ return b+' '+addP('m'+h4(b),P2[i])+'?'}
+
+/* ---------- data views ---------- */
+const norm=s=>s.toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i'})[c]);
+const types=[['all','All'],['v','Verbs'],['n','Nouns'],['a','Adjectives'],['s','Small words'],['fav','★ Saved']];
+$('types').innerHTML=types.map(t=>'<button class="chip" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+const maxDay=()=>Math.max(1,...W.map(w=>w[7]));
+function filter(){const q=norm(state.q.trim());
+ return W.filter(w=>(state.part==='0'||String(w[6])===state.part)&&(state.type==='all'||(state.type==='fav'?favs.has(w[0]):w[5]===state.type))&&
+  (!q||w.n.includes(q)||norm(w[1]).includes(q)||norm(w[2]).includes(q)))}
+function render(){
+ [...$('types').children].forEach(b=>b.classList.toggle('on',b.dataset.t===state.type));$('part').value=state.part;
+ const all=filter(),useDay=!state.q.trim()&&state.type!=='fav'&&state.type==='all';
+ $('daybar').style.display=useDay?'flex':'none';
+ if(useDay){const days=[...new Set(all.map(w=>w[7]))];if(!days.includes(state.day))state.day=days[0]||1;view=all.filter(w=>w[7]===state.day);
+  const i=days.indexOf(state.day);$('daylab').textContent='Day '+state.day+' of '+maxDay()+' · '+(view[0]?(view[0][6]===1?'A1–B1':'B2'):'');
+  $('prev').disabled=i<=0;$('next').disabled=i>=days.length-1}
+ else view=all.slice(0,300);
+ $('count').textContent=W.length.toLocaleString()+' words';
+ $('list').innerHTML=view.length?view.map(w=>'<div class="row"><div class="num">'+w.i+'</div><div class="w" data-i="'+w.i+'"><div class="tr">'+esc(w[0])+(favs.has(w[0])?' ★':'')+'</div><div class="en">'+esc(w[1])+'</div></div><button class="spk" aria-label="Say '+esc(w[0])+'" data-s="'+w.i+'">'+SPK+'</button></div>').join('')
+  +(all.length>view.length&&!useDay?'<div class="empty">Showing 300 of '+all.length+'. Type more to narrow down.</div>':'')
+  :'<div class="empty">No words found.</div>';
+ save()}
+
+/* related words */
+const rootOf=w=>{const k=w[0].toLocaleLowerCase('tr');return w[5]==='v'&&/m[ae]k$/.test(k)?k.split(' ').pop().slice(0,-3):k};
+const DER=/^(l[ıiuü]k?|s[ıiuü]z|[cç][ıiuü]|l[ae]r|l[ae]m[ae]k|l[ae]n?m[ae]k|l[ae]ş|[ae]n|d[ae]ş|h?ane|s[ae]l|c[ae]|ç[ae]|ki|l[ıiuü]l[ıiuü]k|s[ıiuü]zl[ıiuü]k|m[ae]k|[ıiuü]l?m[ae]k|t[ıiuü]r?m[ae]k|d[ıiuü]rm[ae]k|[ıiuü]şm[ae]k|[ıiuü]nm[ae]k)$/;
+const STOP=new Set(['to','the','a','an','of','be','in','on','at','for','with','and','or','up','out','one','someone','something','oneself','get','go','make','do','have','is','it','by','as','from','off','into','down','over','very','not']);
+function related(w){const r=rootOf(w),same=[],sim=[];
+ const keys=w[1].split(/[,;(]/)[0].toLowerCase().split(/[^a-z']+/).filter(x=>x.length>2&&!STOP.has(x));
+ for(const x of W){if(x===w)continue;const toks=x[0].toLocaleLowerCase('tr').split(' ');const xr=rootOf(x);
+  let hit=false;
+  for(const t of toks.concat([xr])){if(t===r||(r.length>=4&&t.startsWith(r)&&t.length-r.length<=7)||(t.startsWith(r)&&DER.test(t.slice(r.length)))||(xr.length>=4&&r.startsWith(xr)&&r.length-xr.length<=6)){hit=true;break}}
+  if(hit&&same.length<10)same.push(x);
+  else if(keys.length&&sim.length<8){const xk=x[1].split(/[,;(]/)[0].toLowerCase();if(keys.some(k=>new RegExp('\\b'+k+'\\b').test(xk)))sim.push(x)}}
+ return [same,sim]}
+/* automatic word notes */
+const DERN=[[/(l[ıiuü]k)$/,'-lIk','makes an abstract noun or "a thing for" (güzel → güzellik beauty, göz → gözlük glasses)'],
+ [/(s[ıiuü]z)$/,'-sIz','"without" (-less)'],[/(l[ıiuü])$/,'-lI','"with / having" or "from (a place)"'],
+ [/([cç][ıiuü])$/,'-CI','"person who does / sells it" (kahve → kahveci)'],[/(hane|ane)$/,'-hane','Persian "house / place of"'],
+ [/([cç][ae])$/,'-CA','"language" or "in the manner of" (Türk → Türkçe)'],[/(d[ae]ş)$/,'-dAş','"fellow, sharer" (arka → arkadaş)'],
+ [/(l[ae]mak|l[ae]mek)$/,'-lA-','turns a noun into a verb (temiz → temizlemek)']];
+function autoNote(w){const k=w[0].toLocaleLowerCase('tr');
+ if(w[5]==='v'&&/m[ae]k$/.test(k)){const root=k.slice(0,-3);const last=root.split(' ').pop();
+  const o={neg:false,abil:false,per:'o',q:false};
+  return 'Root <b>'+esc(root)+'-</b>. Key forms (he/she): '+['pres','past','fut','aor'].map(t=>'<b>'+esc(conj(root,Object.assign({},o,{t})))+'</b>').join(' · ')
+   +(VSOFT[last]?'. Note: t → d before a vowel.':'')+(AOR_I.has(last)?'. Aorist is one of the 13 irregular -Ir verbs.':'')}
+ if(k.includes(' '))return '';
+ for(const [re,suf,mean] of DERN){const m=k.match(re);if(m){const base=k.slice(0,-m[1].length);
+   const hit=W.find(x=>x[0].toLocaleLowerCase('tr')===base||rootOf(x)===base);
+   if(hit&&base.length>1)return '<b>'+esc(k)+'</b> = <b>'+esc(base)+'</b> ('+esc(hit[1])+') + <b style="color:var(--red)">'+suf+'</b>: '+mean+'.'}}
+ return ''}
+
+/* ---------- word sheet ---------- */
+let B={};
+function openWord(i){const w=W[i-1];cur=w;if(!w)return;
+ $('sw').textContent=w[0];$('smeta').textContent=POSN[w[5]]+' · '+(w[6]===1?'A1–B1':'B2')+' · Day '+w[7]+(w[8]?' · '+w[8]:'');
+ $('fav').textContent=favs.has(w[0])?'★ Saved':'☆ Save';
+ const [same,sim]=related(w),an=autoNote(w);
+ const chips=a=>a.map(x=>'<button data-i="'+x.i+'">'+esc(x[0])+' <small>'+esc(x[1].split(/[,;]/)[0])+'</small></button>').join('');
+ const k=w[0].toLocaleLowerCase('tr');
+ const canV=w[5]==='v'&&/m[ae]k$/.test(k),canN=(w[5]==='n'||w[5]==='a')&&!/[()]/.test(k);
+ B=canV?{mode:'v',root:k.slice(0,-3),t:'pres',neg:false,abil:false,per:'ben',q:false}:canN?{mode:'n',w:k,pl:false,poss:'',cas:'',ki:false,cop:'',cneg:false,q:false}:{mode:''};
+ $('sbody').innerHTML=
+  '<div class="box"><h3>Meaning</h3><div class="mean">'+esc(w[1])+'</div>'+(w[2]?'<div class="other">Also: '+esc(w[2])+'</div>':'')+'</div>'
+  +((w[9]||an)?'<div class="box"><h3>How Turks use it</h3>'+(w[9]?'<div class="note">'+esc(w[9])+'</div>':'')+(an?'<div class="note" style="margin-top:8px">'+an+'</div>':'')+'</div>':'')
+  +'<div class="box"><h3>Example</h3><div class="ex"><div><div class="t">'+esc(w[3])+'</div><div class="e">'+esc(w[4])+'</div></div><button class="spk" id="sayex" aria-label="Say example">'+SPK+'</button></div></div>'
+  +(B.mode?'<div class="box"><h3>Suffix builder: tap suffixes, then hear the new word</h3><div id="bld"></div></div>':'')
+  +(same.length?'<div class="box"><h3>Same root / word family</h3><div class="rel">'+chips(same)+'</div></div>':'')
+  +(sim.length?'<div class="box"><h3>Similar meaning</h3><div class="rel">'+chips(sim)+'</div></div>':'');
+ if(B.mode)drawB();
+ $('sheet').classList.add('open');$('sheet').scrollTop=0;document.body.style.overflow='hidden';
+ history.replaceState(null,'','#w'+i)}
+function tog(key,label,sub){return '<button class="opt'+(B[key]?' on':'')+'" data-k="'+key+'" data-v="toggle">'+label+(sub?' <small>'+sub+'</small>':'')+'</button>'}
+function opt(key,val,label,sub){const on=String(B[key])===String(val);return '<button class="opt'+(on?' on':'')+'" data-k="'+key+'" data-v="'+esc(val)+'">'+label+(sub?' <small>'+sub+'</small>':'')+'</button>'}
+function mark(base,full){/* colour the added part */const k=base;let i=0;while(i<k.length&&i<full.length&&k[i]===full[i])i++;
+ return esc(full.slice(0,i))+'<i>'+esc(full.slice(i))+'</i>'}
+const TNS=[['pres','now','-Iyor','am doing'],['past','past','-DI','did'],['fut','future','-(y)AcAk','will do'],['aor','habit','-r/-Ar/-Ir','do (usually)'],
+ ['mis','heard','-mIş','apparently did'],['must','must','-mAlI','must do'],['cond','if','-sA','if I do'],['imp','command','','do!'],
+ ['pc','was -ing','-Iyordu','was doing'],['pp','had','-mIştI','had done'],['used','used to','-IrdI','used to do'],['fp','was going to','-AcAktI','was going to']];
+const PEN={ben:'I',sen:'you',o:'he/she',biz:'we',siz:'you (pl.)',onlar:'they'};
+function drawB(){let f,g,base;
+ if(B.mode==='v'){f=conj(B.root,B);base=B.root;const T=TNS.find(t=>t[0]===B.t);
+  g=PEN[B.per]+' · '+T[3]+(B.neg?' · not':'')+(B.abil?' · can':'')+(B.q?' · question':'');
+  $('bld').innerHTML='<div class="out"><div class="f">'+mark(base,f)+'</div><button class="spk" id="sayb" aria-label="Say">'+SPK+'</button><div class="g">'+esc(g)+'</div></div>'
+  +'<div class="grp">Tense</div><div class="opts">'+TNS.map(t=>opt('t',t[0],t[1],t[2])).join('')+'</div>'
+  +'<div class="grp">Person</div><div class="opts">'+PERS.map(p=>opt('per',p,p)).join('')+'</div>'
+  +'<div class="grp">Add</div><div class="opts">'+tog('neg','not','-mA')
+  +tog('abil','can','-(y)Abil')+tog('q','question','mI')+'</div>'
+  +'<table class="table"><tbody>'+PERS.map(p=>{const x=conj(B.root,Object.assign({},B,{per:p}));return '<tr><td>'+p+'</td><td><button data-say="'+esc(x)+'">🔊 '+esc(x)+'</button></td></tr>'}).join('')+'</tbody></table>'}
+ else{f=B.q?nounQ(B.w,B):noun(B.w,B);base=B.w;
+  const posL=['my','your','his/her','our','your (pl.)','their'],casL={acc:['the (object)','-(y)I'],dat:['to','-(y)A'],loc:['in/at','-DA'],abl:['from','-DAn'],gen:['of','-(n)In'],ins:['with','-(y)lA']};
+  g=[B.pl?'plural':'',B.poss!==''?posL[B.poss]:'',B.cas?casL[B.cas][0]:'',B.ki?'the one…':'',B.cop!==''?(B.cneg?'is not':'I am / you are…'):'',B.q?'question':''].filter(Boolean).join(' · ')||'plain word';
+  $('bld').innerHTML='<div class="out"><div class="f">'+mark(base,f)+'</div><button class="spk" id="sayb" aria-label="Say">'+SPK+'</button><div class="g">'+esc(g)+'</div></div>'
+  +'<div class="grp">1. Plural</div><div class="opts">'+tog('pl','plural','-lAr')+'</div>'
+  +'<div class="grp">2. Possessive</div><div class="opts">'+opt('poss','','none')+posL.map((l,i)=>opt('poss',String(i),l)).join('')+'</div>'
+  +'<div class="grp">3. Case</div><div class="opts">'+opt('cas','','none')+Object.entries(casL).map(([k,v])=>opt('cas',k,v[0],v[1])).join('')+tog('ki','+ki','the one…')+'</div>'
+  +'<div class="grp">4. To be</div><div class="opts">'+opt('cop','','none')+PERS.map((p,i)=>opt('cop',String(i),p)).join('')+tog('cneg','değil','not')+tog('q','question','mI')+'</div>'}
+ $('bld').dataset.f=f}
+function closeSheet(){$('sheet').classList.remove('open');document.body.style.overflow='';history.replaceState(null,'',' ');render()}
+
+/* ---------- events ---------- */
+$('q').addEventListener('input',e=>{state.q=e.target.value;render()});
+$('part').addEventListener('change',e=>{state.part=e.target.value;render()});
+$('types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){state.type=b.dataset.t;render()}});
+$('prev').addEventListener('click',()=>{const d=[...new Set(filter().map(w=>w[7]))];const i=d.indexOf(state.day);if(i>0){state.day=d[i-1];render();scrollTo(0,0)}});
+$('next').addEventListener('click',()=>{const d=[...new Set(filter().map(w=>w[7]))];const i=d.indexOf(state.day);if(i<d.length-1){state.day=d[i+1];render();scrollTo(0,0)}});
+$('playday').addEventListener('click',()=>{if(playing){speechSynthesis.cancel();playing=false;$('playday').textContent='▶ Listen';return}
+ const q=[];view.forEach(w=>{q.push([w[0],'tr-TR',0.8]);q.push([w[1].split(/[,;]/)[0],'en-GB',1]);q.push([w[3],'tr-TR',0.85])});playQueue(q)});
+$('list').addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){say(W[s.dataset.s-1][0]);return}
+ const r=e.target.closest('.w');if(r)openWord(+r.dataset.i)});
+$('close').addEventListener('click',closeSheet);
+$('fav').addEventListener('click',()=>{if(!cur)return;favs.has(cur[0])?favs.delete(cur[0]):favs.add(cur[0]);$('fav').textContent=favs.has(cur[0])?'★ Saved':'☆ Save';save()});
+$('say1').addEventListener('click',()=>cur&&say(cur[0],0.85));
+$('say2').addEventListener('click',()=>cur&&say(cur[0],0.55));
+$('sbody').addEventListener('click',e=>{
+ if(e.target.closest('#sayex')){say(cur[3],0.85);return}
+ if(e.target.closest('#sayb')){say($('bld').dataset.f.replace(' (let’s)',''),0.8);return}
+ const sb=e.target.closest('[data-say]');if(sb){say(sb.dataset.say.replace(' (let’s)',''),0.8);return}
+ const o=e.target.closest('.opt');if(o){const k=o.dataset.k,v=o.dataset.v;B[k]=v==='toggle'?!B[k]:v;
+  if(k==='cas'&&v!=='loc'&&v!=='gen')B.ki=false;drawB();say($('bld').dataset.f.replace(' (let’s)',''),0.8);return}
+ const c=e.target.closest('.rel [data-i]');if(c)openWord(+c.dataset.i)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('open'))closeSheet()});
+
+fetch('words.json').then(r=>r.json()).then(d=>{W=d;W.forEach((w,i)=>{w.i=i+1;w.n=norm(w[0])});
+ $('q').value=state.q;render();const m=location.hash.match(/^#w(\d+)$/);if(m)openWord(+m[1])})
+ .catch(()=>{$('list').innerHTML='<div class="empty">Could not load the word list. Please reload.</div>'});
+}
+
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>

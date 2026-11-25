@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f4c75">
+<meta name="author" content="Amr Abdelbari">
+<meta name="description" content="Turk Didaktik: learn Turkish with 4,000 everyday words, sound, usage notes and a suffix builder. In English and Arabic.">
+<title>Turk Didaktik</title>
+<link rel="icon" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, clear study home; one place to pick a language and start
+   IDEA: an Iznik tile with a word and its suffixes snapping on
+   PICTURE: the logo large, beside a live "word being built" strip
+   COLOUR and TYPE: Iznik blue field, turquoise and tile-red accents; Rubik + Noto Sans Arabic
+   LAYOUT: blue hero band, two language cards, downloads, how to install */
+:root{--blue:#0f4c75;--deep:#0b3a5c;--tq:#1aa6a6;--red:#e0403a;--ink:light-dark(#10202e,#e7eef4);--bg:light-dark(#f4f7fa,#0c1620);--card:light-dark(#fff,#13212e);--line:light-dark(#dbe3ea,#22384a);--mut:light-dark(#5b6b78,#9db0bf);color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Rubik,'Noto Sans Arabic',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.hero{background:linear-gradient(135deg,#1767a0,var(--deep));color:#fff;padding:clamp(32px,6vw,72px) max(5vw,18px) clamp(40px,6vw,80px);
+ background-image:radial-gradient(circle at 16px 16px,rgba(255,255,255,.08) 3px,transparent 4px),linear-gradient(135deg,#1767a0,var(--deep));background-size:32px 32px,auto}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.brand b{font-size:22px;letter-spacing:.2px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.lead{font-size:18px;max-width:34em;opacity:.92;margin:0 0 8px}
+.lead-ar{font-family:'Noto Sans Arabic',sans-serif;direction:rtl;text-align:start;opacity:.92;margin:0 0 22px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:14px;font-weight:500;text-decoration:none}
+.btn.w{background:#fff;color:var(--blue)}.btn.o{border:2px solid rgba(255,255,255,.6);color:#fff}
+.btn:focus-visible{outline:3px solid var(--tq);outline-offset:3px}
+.build{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:22px}
+.build .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:clamp(20px,4vw,28px);font-weight:700;margin:8px 0}
+.chip{border-radius:10px;padding:4px 10px}
+.root{background:#fff;color:var(--blue)}.s1{background:var(--tq)}.s2{background:var(--red)}.s3{background:#f2b632;color:#2a1a00}
+.gloss{font-size:15px;opacity:.85;margin:0 0 6px}
+.band{padding:clamp(28px,5vw,56px) max(5vw,18px)}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.15;margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:22px}
+.card p{margin:0;color:var(--mut)}
+.card .btn{align-self:flex-start;background:var(--blue);color:#fff;margin-top:auto}
+.ar{direction:rtl;font-family:'Noto Sans Arabic',sans-serif}
+.ar .btn{align-self:flex-end}
+ul.feat{margin:0;padding-inline-start:20px;color:var(--ink)}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dl a{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;min-height:56px}
+.dl a span{color:var(--mut);font-size:14px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.steps ol{margin:0;padding-inline-start:22px}
+footer{color:var(--mut);font-size:14px;text-align:center;padding:24px 18px 40px}
+@media(max-width:760px){.top,.cards,.dl,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.build .s1,.build .s2,.build .s3{animation:pop .5s ease-out both}.build .s2{animation-delay:.15s}.build .s3{animation-delay:.3s}@keyframes pop{from{transform:translateY(8px);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap top">
+  <div>
+   <div class="brand"><img src="assets/logo.svg" alt="Turk Didaktik logo"><span><b>Turk Didaktik</b><br><a href="https://amrabdelbari.github.io" style="color:#fff;opacity:.85;font-size:14px">by Amr Abdelbari</a></span></div>
+   <h1>Hear it, build it, learn Turkish.</h1>
+   <p class="lead">4,005 everyday Turkish words with sound, usage notes, related words and a suffix builder that adds endings for you and says the result.</p>
+   <p class="lead-ar">٤٠٠٥ كلمة تركية يومية مع النطق والملاحظات والكلمات المرتبطة، وأداة تضيف اللواحق وتنطق الكلمة الجديدة.</p>
+   <div class="cta"><a class="btn w" href="en/">▶ Start in English</a><a class="btn o ar" href="ar/">ابدأ بالعربية ◀</a></div>
+  </div>
+  <div class="build" aria-label="Example of a word being built">
+   <p class="gloss">ev = house</p>
+   <div class="row"><span class="chip root">ev</span><span class="chip s1">ler</span><span class="chip s2">imiz</span><span class="chip s3">de</span></div>
+   <p class="gloss">evlerimizde = in our houses · في بيوتنا</p>
+   <div class="row"><span class="chip root">gel</span><span class="chip s1">e</span><span class="chip s2">mi</span><span class="chip s3">yorum</span></div>
+   <p class="gloss">gelemiyorum = I can't come · لا أستطيع المجيء</p>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Choose your version</h2>
+  <div class="cards">
+   <div class="card">
+    <h3>English</h3>
+    <p>Meanings, notes and examples in English.</p>
+    <ul class="feat"><li>161 daily batches of 25 words, A1 to B2</li><li>Sound for every word and example, normal or slow</li><li>Suffix builder for verbs (12 tenses) and nouns</li><li>Listen mode for the car</li></ul>
+    <a class="btn" href="en/">Open the English app</a>
+   </div>
+   <div class="card ar">
+    <h3>العربية</h3>
+    <p>المعاني والملاحظات والأمثلة بالعربية الفصحى.</p>
+    <ul class="feat"><li>161 دفعة يومية، 25 كلمة لكل يوم، من A1 إلى B2</li><li>نطق كل كلمة ومثال، عاديًا أو ببطء</li><li>أداة اللواحق للأفعال (12 زمنًا) والأسماء</li><li>ملاحظات عن الكلمات ذات الأصل العربي</li></ul>
+    <a class="btn" href="ar/">افتح التطبيق العربي</a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Printable books · كتب للطباعة</h2>
+  <div class="dl">
+   <a href="downloads/Turk_Didaktik_4000_Words_EN.pdf">4,000 words · English <span>PDF · 156 pages</span></a>
+   <a href="downloads/Turk_Didaktik_Grammar_EN.pdf">Grammar map A1–C1 · English <span>PDF · 28 pages</span></a>
+   <a class="ar" href="downloads/Turk_Didaktik_4000_Words_AR.pdf">٤٠٠٠ كلمة · بالعربية <span>PDF · 167 صفحة</span></a>
+   <a class="ar" href="downloads/Turk_Didaktik_Grammar_AR.pdf">خريطة القواعد A1–C1 · بالعربية <span>PDF · 27 صفحة</span></a>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap steps">
+  <div class="card">
+   <h3>Install on Android</h3>
+   <ol><li>Open this page in Chrome.</li><li>Tap ⋮ then <b>Add to Home screen</b> (or <b>Install app</b>).</li><li>No sound? Settings → Languages → Text-to-speech → Google → install <b>Turkish</b>.</li></ol>
+  </div>
+  <div class="card ar">
+   <h3>التثبيت على أندرويد</h3>
+   <ol><li>افتح هذه الصفحة في Chrome.</li><li>اضغط ⋮ ثم <b>إضافة إلى الشاشة الرئيسية</b> (أو <b>تثبيت التطبيق</b>).</li><li>لا يوجد صوت؟ الإعدادات ← اللغات ← تحويل النص إلى كلام ← Google ← ثبّت <b>التركية</b>.</li></ol>
+  </div>
+ </div>
+</section>
+
+<footer>Turk Didaktik · Made by <a href="https://amrabdelbari.github.io"><b>Amr Abdelbari</b></a> · <span class="ar">إعداد عمرو عبد الباري</span><br>Sound uses your device's Turkish voice · Works offline after the first visit</footer>
+<script>
+{try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
