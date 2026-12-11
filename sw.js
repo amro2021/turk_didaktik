@@ -1,5 +1,5 @@
 // Turk Didaktik offline cache: app pages and word lists; PDFs are cached when opened.
-const CACHE = 'turk-didaktik-v1';
+const CACHE = 'turk-didaktik-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/logo.svg', 'assets/icon-192.png', 'assets/icon-512.png',
   'en/', 'en/index.html', 'en/words.json', 'ar/', 'ar/index.html', 'ar/words.json'];
 self.addEventListener('install', e => {
